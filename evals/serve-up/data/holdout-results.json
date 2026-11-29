@@ -1,0 +1,154 @@
+[
+  {
+    "name": "address clauses",
+    "language": "en",
+    "passed": true,
+    "expected": {
+      "name": "Kajal Verma",
+      "village": "Gopalpur",
+      "district": "Unnao",
+      "state": "Uttar Pradesh"
+    },
+    "actual": {
+      "name": "Kajal Verma",
+      "village": "Gopalpur",
+      "district": "Unnao",
+      "state": "Uttar Pradesh"
+    },
+    "expectedQuestion": null,
+    "actualQuestion": null
+  },
+  {
+    "name": "missing state",
+    "language": "en",
+    "passed": true,
+    "expected": {
+      "name": "Asif Ali",
+      "district": "Bijnor"
+    },
+    "actual": {
+      "name": "Asif Ali",
+      "district": "Bijnor"
+    },
+    "expectedQuestion": "state",
+    "actualQuestion": "state"
+  },
+  {
+    "name": "Hindi address",
+    "language": "hi",
+    "passed": true,
+    "expected": {
+      "name": "राधिका पाल",
+      "occupation": "घरेलू कामगार",
+      "state": "उत्तर प्रदेश"
+    },
+    "actual": {
+      "name": "राधिका पाल",
+      "occupation": "घरेलू कामगार",
+      "state": "उत्तर प्रदेश"
+    },
+    "expectedQuestion": null,
+    "actualQuestion": null
+  },
+  {
+    "name": "unknown district",
+    "language": "hi",
+    "passed": true,
+    "expected": {
+      "name": "मोहन दास",
+      "state": "बिहार"
+    },
+    "actual": {
+      "name": "मोहन दास",
+      "state": "बिहार"
+    },
+    "expectedQuestion": "district",
+    "actualQuestion": "district"
+  },
+  {
+    "name": "correction",
+    "language": "en",
+    "passed": true,
+    "expected": {
+      "district": "Dhar",
+      "occupation": "pottery"
+    },
+    "actual": {
+      "district": "Dhar",
+      "occupation": "pottery"
+    },
+    "expectedQuestion": null,
+    "actualQuestion": null
+  },
+  {
+    "name": "surname distinct from intent",
+    "language": "en",
+    "passed": true,
+    "expected": {
+      "name": "Sona Vishwakarma"
+    },
+    "actual": {
+      "name": "Sona Vishwakarma"
+    },
+    "expectedQuestion": "village",
+    "actualQuestion": "village"
+  },
+  {
+    "name": "label in punctuation-free reply",
+    "language": "en",
+    "passed": true,
+    "expected": {
+      "name": "Kavita Roy",
+      "district": "Bhagalpur",
+      "state": "Bihar"
+    },
+    "actual": {
+      "name": "Kavita Roy",
+      "district": "Bhagalpur",
+      "state": "Bihar"
+    },
+    "expectedQuestion": "village",
+    "actualQuestion": "village"
+  },
+  {
+    "name": "masked irregular grouping",
+    "language": "en",
+    "passed": true,
+    "expected": {
+      "name": "Mala Roy"
+    },
+    "actual": {
+      "name": "Mala Roy"
+    },
+    "expectedQuestion": "village",
+    "actualQuestion": "village"
+  },
+  {
+    "name": "masked individually spaced digits",
+    "language": "hi",
+    "passed": true,
+    "expected": {
+      "name": "सीमा राव"
+    },
+    "actual": {
+      "name": "सीमा राव"
+    },
+    "expectedQuestion": "village",
+    "actualQuestion": "village"
+  },
+  {
+    "name": "address heading is not a name",
+    "language": "hi",
+    "passed": true,
+    "expected": {
+      "district": "सीहोर",
+      "village": "रामपुर"
+    },
+    "actual": {
+      "district": "सीहोर",
+      "village": "रामपुर"
+    },
+    "expectedQuestion": "name",
+    "actualQuestion": "name"
+  }
+]

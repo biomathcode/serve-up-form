@@ -1,0 +1,391 @@
+[
+  {
+    "id": "unknown-objective",
+    "expected": "need",
+    "query": {
+      "missing": [
+        "district",
+        "name",
+        "need"
+      ],
+      "focus": "need",
+      "service": null,
+      "recent": []
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "need",
+        "confidence": 0.82,
+        "probabilities": {
+          "district": 0.12,
+          "name": 0,
+          "need": 0.88
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.02
+      }
+    },
+    "question": "need"
+  },
+  {
+    "id": "generic-address",
+    "expected": "district",
+    "query": {
+      "missing": [
+        "district",
+        "name"
+      ],
+      "focus": "district",
+      "service": null,
+      "recent": [
+        "village"
+      ]
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "district",
+        "confidence": 1,
+        "probabilities": {
+          "district": 1,
+          "name": 0
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.04
+      }
+    },
+    "question": "district"
+  },
+  {
+    "id": "generic-name",
+    "expected": "name",
+    "query": {
+      "missing": [
+        "name",
+        "village"
+      ],
+      "focus": "name",
+      "service": null,
+      "recent": [
+        "need"
+      ]
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "village",
+        "confidence": 0.22,
+        "probabilities": {
+          "name": 0.39,
+          "village": 0.61
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.04
+      }
+    },
+    "question": "name"
+  },
+  {
+    "id": "kisan-location",
+    "expected": "district",
+    "query": {
+      "missing": [
+        "district",
+        "land",
+        "name",
+        "state"
+      ],
+      "focus": "name",
+      "service": "kisan",
+      "recent": [
+        "village"
+      ]
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "district",
+        "confidence": 0.99,
+        "probabilities": {
+          "district": 0.99,
+          "land": 0,
+          "name": 0,
+          "state": 0.01
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.96
+      }
+    },
+    "question": "district"
+  },
+  {
+    "id": "kisan-no-new-context",
+    "expected": "land",
+    "query": {
+      "missing": [
+        "district",
+        "land"
+      ],
+      "focus": "land",
+      "service": "kisan",
+      "recent": []
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "district",
+        "confidence": 0.5,
+        "probabilities": {
+          "district": 0.75,
+          "land": 0.25
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.03
+      }
+    },
+    "question": "land"
+  },
+  {
+    "id": "ujjwala-location",
+    "expected": "village",
+    "query": {
+      "missing": [
+        "connection",
+        "name",
+        "village"
+      ],
+      "focus": "name",
+      "service": "ujjwala",
+      "recent": [
+        "district"
+      ]
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "village",
+        "confidence": 0.91,
+        "probabilities": {
+          "connection": 0.06,
+          "name": 0,
+          "village": 0.94
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.97
+      }
+    },
+    "question": "village"
+  },
+  {
+    "id": "ujjwala-no-new-context",
+    "expected": "connection",
+    "query": {
+      "missing": [
+        "connection",
+        "state"
+      ],
+      "focus": "connection",
+      "service": "ujjwala",
+      "recent": []
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "state",
+        "confidence": 0.04,
+        "probabilities": {
+          "connection": 0.48,
+          "state": 0.52
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.04
+      }
+    },
+    "question": "connection"
+  },
+  {
+    "id": "rural-location",
+    "expected": "district",
+    "query": {
+      "missing": [
+        "district",
+        "household",
+        "name"
+      ],
+      "focus": "household",
+      "service": "rural",
+      "recent": [
+        "village"
+      ]
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "district",
+        "confidence": 1,
+        "probabilities": {
+          "district": 1,
+          "household": 0,
+          "name": 0
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.97
+      }
+    },
+    "question": "district"
+  },
+  {
+    "id": "rural-household",
+    "expected": "state",
+    "query": {
+      "missing": [
+        "household",
+        "state"
+      ],
+      "focus": "household",
+      "service": "rural",
+      "recent": [
+        "district"
+      ]
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "state",
+        "confidence": 0.98,
+        "probabilities": {
+          "household": 0.01,
+          "state": 0.99
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.96
+      }
+    },
+    "question": "state"
+  },
+  {
+    "id": "eshram-location",
+    "expected": "state",
+    "query": {
+      "missing": [
+        "name",
+        "occupation",
+        "state"
+      ],
+      "focus": "occupation",
+      "service": "eshram",
+      "recent": [
+        "district",
+        "village"
+      ]
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "state",
+        "confidence": 0.96,
+        "probabilities": {
+          "name": 0,
+          "occupation": 0.03,
+          "state": 0.97
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.96
+      }
+    },
+    "question": "state"
+  },
+  {
+    "id": "vishwakarma-address",
+    "expected": "district",
+    "query": {
+      "missing": [
+        "district",
+        "occupation"
+      ],
+      "focus": "occupation",
+      "service": "vishwakarma",
+      "recent": [
+        "village"
+      ]
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "district",
+        "confidence": 0.98,
+        "probabilities": {
+          "district": 0.99,
+          "occupation": 0.01
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.94
+      }
+    },
+    "question": "district"
+  },
+  {
+    "id": "vishwakarma-no-new-context",
+    "expected": "occupation",
+    "query": {
+      "missing": [
+        "occupation",
+        "state"
+      ],
+      "focus": "occupation",
+      "service": "vishwakarma",
+      "recent": []
+    },
+    "model": "jev-1.14.0",
+    "answers": {
+      "next_field": {
+        "type": "choice",
+        "choice": "occupation",
+        "confidence": 0.86,
+        "probabilities": {
+          "occupation": 0.93,
+          "state": 0.07
+        }
+      },
+      "override_default": {
+        "type": "noul",
+        "noul": 0.04
+      }
+    },
+    "question": "occupation"
+  }
+]
