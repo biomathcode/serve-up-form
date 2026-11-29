@@ -306,3 +306,21 @@ dialog::backdrop { background: #2a1e36af; }
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+.extra-form { margin-top: 12px; color: var(--muted); }
+.extra-fields { display: grid; gap: 10px; padding-bottom: 13px; }
+.extra-fields label { display: grid; gap: 4px; color: var(--plum); }
+.extra-fields input, .extra-fields select, .aadhaar-entry input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #251f2a;
+  background: white;
+  padding: 8px;
+}
+.aadhaar-entry { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.aadhaar-entry input { flex: 1; }
+.aadhaar-entry button { flex: none; }
+.aadhaar-pass { color: #205740; }
+@media print { .extra-form { display: none; } }

@@ -57,6 +57,7 @@ for (const [paragraph, locale, village, district, state] of [
   ['मेरा नाम किरण है। मैं मांगरोला देवास से हूँ और मुझे उज्ज्वला चाहिए। मेरे घर में एलपीजी कनेक्शन नहीं है।', 1, 'मांगरोला', 'देवास', 'मध्य प्रदेश'],
   ['I need Ujjwala. Name: Kiran. Mangrola, Dewas. My household does not have an LPG connection.', 0, 'Mangrola', 'Dewas', 'Madhya Pradesh'],
   ['I need Ujjwala. My name is Kiran. I’m from Mangrola Dewas. My household does not have an LPG connection.', 0, 'Mangrola', 'Dewas', 'Madhya Pradesh'],
+  ['My name is Kiran. I’m from Mangrola, Dewas, and I need Ujjwala. My household does not have an LPG connection.', 0, 'Mangrola', 'Dewas', 'Madhya Pradesh'],
   ['I want Ujjwala. My name is Kiran. My village is Rampur, Sehore. State: Madhya Pradesh. My household does not have an LPG connection.', 0, 'Rampur', 'Sehore', 'Madhya Pradesh'],
 ]) {
   const result = captureMessage(paragraph, opening, locale)

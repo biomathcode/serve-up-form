@@ -61,7 +61,7 @@ export function interpret(text, previous, awaiting, origin) {
     for (const [key, value] of Object.entries(locationReply)) values[key] = { value, origin }
     return values
   }
-  const segmented = input.replace(fieldBoundary, '; ')
+  const segmented = input.replace(fieldBoundary, '; ').replace(/\s*,?\s*(?:\band|और)\s*;\s*/giu, '; ')
   const narrativeAddress = findAddressInNarrative(segmented)
   let recognized = false
   for (const [field, pattern] of Object.entries(patterns)) {

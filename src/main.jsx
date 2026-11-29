@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { VoiceBeam, useMicrophone } from 'voice-glow'
 import { VoiceRing } from 'voice-ring'
@@ -6,6 +6,8 @@ import { ThinkingOrb } from 'thinking-orbs'
 import siteQr from './serve-up-qr.svg?url'
 import { applicationFields, captureMessage, fields, nextQuestion, redact } from './conversation'
 import { copy } from './copy'
+import { details, normalizeDigits, optionalFields } from './application-details'
+import { checkAadhaar } from './aadhaar'
 import { findService, services } from './services'
 import './style.css'
 
@@ -84,6 +86,35 @@ function printFilledForm(sheet) {
   printWindow.print()
 }
 
+const digitsValid = (key, value) => !details[key].digits || /^[0-9]{6}$/.test(value)
+
+function AadhaarCheck({ t }) {
+  const number = useRef(null)
+  const [result, setResult] = useState(null)
+  const check = () => {
+    setResult(checkAadhaar(number.current.value))
+    number.current.value = ''
+  }
+  return <details className="guide-disclosure extra-form">
+    <summary>{t.aadhaarTitle}</summary>
+    <p id="aadhaar-help">{t.aadhaarHint}</p>
+    <div className="aadhaar-entry">
+      <input ref={number} type="password" inputMode="numeric" autoComplete="off" maxLength={24}
+        aria-label={t.aadhaarTitle} aria-describedby="aadhaar-help" onChange={() => setResult(null)}
+        onKeyDown={event => {
+          if (event.key !== 'Enter') return
+          event.preventDefault()
+          check()
+        }}/>
+      <button type="button" className="text-button" onClick={check}>{t.aadhaarAction}</button>
+    </div>
+    {result && <p role="status" className={result.status === 'passed' ? 'aadhaar-pass' : ''}>
+      {result.status === 'passed' ? '•••• •••• ' + result.lastFour + ' · ' + t.aadhaarPassed :
+        result.status === 'format' ? t.aadhaarFormat : t.aadhaarChecksum}
+    </p>}
+  </details>
+}
+
 function ServeUpExperience() {
   const [language, setLanguage] = useState('en')
   const [draft, setDraft] = useState('')
@@ -98,6 +129,7 @@ function ServeUpExperience() {
   const [serviceId, setServiceId] = useState(null)
   const [savedFields, setSavedFields] = useState([])
   const [values, setValues] = useState({})
+  const [extraEdits, setExtraEdits] = useState({})
   const [history, setHistory] = useState([])
   const [notice, setNotice] = useState('')
   const [imported, setImported] = useState(null)
@@ -135,6 +167,16 @@ function ServeUpExperience() {
 
   const started = history.length > 0 || working || response.kind !== 'ready'
   const keys = applicationFields(serviceId)
+  const additionalKeys = optionalFields(serviceId)
+  const pdfValues = useMemo(() => {
+    const result = { ...values }
+    for (const key of optionalFields(serviceId)) {
+      const draft = extraEdits[key] ?? values[key]?.value
+      const option = details[key].options?.find(pair => pair.includes(draft))
+      if (draft !== undefined) result[key] = { value: digitsValid(key, draft) ? option?.[index] ?? draft : '' }
+    }
+    return result
+  }, [values, extraEdits, serviceId, index])
   const missingFields = keys.filter(key => !values[key]?.value.trim())
   const readyForPdf = response.kind === 'complete' && missingFields.length === 0 && !working
   const heading = item => {
@@ -316,7 +358,7 @@ function ServeUpExperience() {
     let url
     setPdfUrl('')
     import('./documents').then(async ({ createApplicationPdf }) => {
-      const blob = await createApplicationPdf(values, serviceId, index)
+      const blob = await createApplicationPdf(pdfValues, serviceId, index)
       if (cancelled) return
       url = URL.createObjectURL(blob)
       setPdfUrl(url)
@@ -327,7 +369,7 @@ function ServeUpExperience() {
       cancelled = true
       if (url) URL.revokeObjectURL(url)
     }
-  }, [readyForPdf, values, serviceId, index, t.exportError])
+  }, [readyForPdf, pdfValues, serviceId, index, t.exportError])
 
   useLayoutEffect(() => {
     const previous = composerPosition.current
@@ -454,6 +496,7 @@ function ServeUpExperience() {
       for (const [key, answer] of Object.entries(record.answers)) {
         if (!record.keep[key]) merged[key] = { ...answer, value: redact(answer.value).slice(0, 180) }
       }
+      setExtraEdits(edits => Object.fromEntries(Object.entries(edits).filter(([key]) => !record.answers[key] || record.keep[key])))
       return { values: merged, imported: true, serviceId: memory.serviceId ?? findService(merged.need?.value ?? '') }
     })
     dialog.current.close()
@@ -573,10 +616,34 @@ function ServeUpExperience() {
           <div className="sheet-brand">Serve Up</div>
           <h3>{service?.title[index] ?? t.applicationDraft}</h3>
           <dl className="live-fields">{keys.map(key => <div key={key} className={values[key]?.value.trim() ? 'field-filled' : ''}>
-            <dt>{fields[key][index]}</dt>
+            <dt>{(fields[key]?.[index] ?? details[key]?.labels[index])}</dt>
             <dd>{values[key]?.value.trim() || t.awaitingAnswer}</dd>
+          </div>)}
+          {additionalKeys.filter(key => pdfValues[key]?.value.trim()).map(key => <div key={key} className="field-filled">
+            <dt>{details[key].labels[index]}</dt><dd>{pdfValues[key].value.trim()}</dd>
           </div>)}</dl>
         </article>
+        {service && <details className="guide-disclosure extra-form" key={serviceId}>
+          <summary>{t.extraDetails}</summary>
+          <p>{t.extraDetailsHint}</p>
+          <div className="extra-fields">{additionalKeys.map(key => {
+            const { labels, digits, options } = details[key]
+            const value = extraEdits[key] ?? values[key]?.value ?? ''
+            const change = event => {
+              const text = event.target.value
+              const cleaned = digits ? normalizeDigits(text).replace(/[^0-9]/g, '').slice(0, 6) : redact(text)
+              setPdfUrl('')
+              setExtraEdits(edits => ({ ...edits, [key]: cleaned }))
+            }
+            return <label key={key}><span>{labels[index]}</span>
+              {options ? <select value={options.find(pair => pair.includes(value))?.[0] ?? ''} onChange={change}>
+                <option value="">{t.selectDetail}</option>
+                {options.map(pair => <option key={pair[0]} value={pair[0]}>{pair[index]}</option>)}
+              </select> : <input type="text" value={value} onChange={change} inputMode={digits ? 'numeric' : undefined} maxLength={digits ? 6 : 70}/>}
+            </label>
+          })}</div>
+        </details>}
+        {service?.officialIdentity && <AadhaarCheck key={serviceId} t={t}/>}
         {readyForPdf && pdfUrl && <div className="pdf-actions">
           <a href={pdfUrl} download="serve-up-application.pdf">{t.downloadPdf}</a>
           <button className="text-button" type="button" onClick={() => {
@@ -599,8 +666,8 @@ function ServeUpExperience() {
         </li>)}</ol>}
         {modal === 'import' && imported && <>
           <dl className="document-fields">{Object.entries(imported.answers).map(([key, answer]) => <div key={key}>
-            <dt>{fields[key][index]}</dt><dd>{redact(answer.value)}
-              {values[key] && values[key].value !== answer.value && <select aria-label={fields[key][index]} value={imported.keep[key] ? 'keep' : 'use'} onChange={event => {
+            <dt>{(fields[key]?.[index] ?? details[key]?.labels[index])}</dt><dd>{redact(answer.value)}
+              {values[key] && values[key].value !== answer.value && <select aria-label={(fields[key]?.[index] ?? details[key]?.labels[index])} value={imported.keep[key] ? 'keep' : 'use'} onChange={event => {
                 const keep = event.target.value === 'keep'
                 setImported(record => ({ ...record, keep: { ...record.keep, [key]: keep } }))
               }}><option value="use">{t.use}</option><option value="keep">{t.keep} · {values[key].value}</option></select>}
