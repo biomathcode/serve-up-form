@@ -1,15 +1,21 @@
 import { PDFDocument, PDFTextField, StandardFonts, rgb } from 'pdf-lib'
 import { applicationFields, fields } from './conversation.js'
-import { details, optionalFields } from './application-details.js'
+import { details, formatAadhaarDigits, optionalFields } from './application-details.js'
 import { services } from './services.js'
+
+const aadhaarExportLabels = ['Aadhaar number', 'आधार नंबर', 'ஆதார் எண்', 'ఆధార్ నంబర్']
 
 export async function readApplication(file) {
   const pdf = await PDFDocument.load(await file.arrayBuffer())
   const result = {}
-  const labels = { ...fields, ...Object.fromEntries(Object.entries(details).map(([key, detail]) => [key, detail.labels])) }
+  const labels = {
+    ...fields,
+    ...Object.fromEntries(Object.entries(details).map(([key, detail]) => [key, detail.labels])),
+    aadhaarNumber: aadhaarExportLabels,
+  }
   for (const field of pdf.getForm().getFields()) {
     const name = field.getName().trim().toLowerCase()
-    const key = Object.keys(labels).find(key => [key.toLowerCase(), labels[key][0].toLowerCase(), labels[key][1]].includes(name))
+    const key = Object.keys(labels).find(k => [k.toLowerCase(), ...labels[k].slice(0, 4).map(label => label.toLowerCase())].includes(name))
     const value = field instanceof PDFTextField && field.getText()?.trim()
     if (key && value) result[key] = { value, origin: 'pdf' }
   }
@@ -45,14 +51,39 @@ async function drawShapedText(pdf, page, text, x, y, size, width) {
   page.drawImage(image, { x, y: y - canvas.height / ratio + size, width, height: canvas.height / ratio })
 }
 
-export async function createApplicationPdf(values, serviceId, localeIndex) {
+export async function createApplicationPdf(values, serviceId, localeIndex, options = {}) {
   const pdf = await PDFDocument.create()
   let page = pdf.addPage([595.28, 841.89])
   const font = await pdf.embedFont(StandardFonts.Helvetica)
   const service = services[serviceId]
-  const title = service?.title[localeIndex] ?? (localeIndex ? 'आवेदन का मसौदा' : 'Application draft')
-  const keys = [...applicationFields(serviceId), ...optionalFields(serviceId).filter(key => values[key]?.value.trim())]
-  const rows = keys.map(key => [key, (fields[key] ?? details[key].labels)[localeIndex], values[key]?.value.trim() ?? ''])
+  const defaultTitles = ['Application draft', 'आवेदन का मसौदा', 'விண்ணப்ப வரைவு', 'దరఖాస్తు ముసాయిదా']
+  const title = service?.title[localeIndex] ?? defaultTitles[localeIndex] ?? defaultTitles[0]
+
+  const coreKeys = applicationFields(serviceId)
+  const extraKeys = serviceId
+    ? optionalFields(serviceId).filter(key => !coreKeys.includes(key) && values[key]?.value?.trim())
+    : Object.keys(details).filter(key => !coreKeys.includes(key) && values[key]?.value?.trim())
+
+  const seen = new Set()
+  const rows = []
+  for (const key of [...coreKeys, ...extraKeys]) {
+    if (seen.has(key)) continue
+    seen.add(key)
+    let textValue = values[key]?.value?.trim() ?? ''
+    if (key === 'aadhaarMasked' && options.includeFullAadhaar && options.fullAadhaar) {
+      textValue = formatAadhaarDigits(options.fullAadhaar)
+    }
+    if (key === 'bankAccount' && options.maskBankAccount && textValue.length > 4) {
+      textValue = '••••••' + textValue.slice(-4)
+    }
+    const label = (fields[key]?.[localeIndex] ?? details[key]?.labels?.[localeIndex] ?? key)
+    rows.push([key, label, textValue])
+  }
+
+  if (options.includeFullAadhaar && options.fullAadhaar && !seen.has('aadhaarMasked')) {
+    rows.push(['aadhaarNumber', aadhaarExportLabels[localeIndex] ?? aadhaarExportLabels[0], formatAadhaarDigits(options.fullAadhaar)])
+  }
+
   const hasUnicode = /[^\x00-\x7F]/.test(title + rows.flat().join(''))
   if (hasUnicode) await document.fonts.load('13px "Baloo 2"')
   const draw = (text, x, y, size, width) => hasUnicode

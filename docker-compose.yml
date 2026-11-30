@@ -1,0 +1,25 @@
+services:
+  serve-up:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "4173:4173"
+    environment:
+      - JEV_API_KEY=${JEV_API_KEY:-}
+      - TYPESAFE_API_KEY=${TYPESAFE_API_KEY:-}
+    restart: unless-stopped
+
+  serve-up-dev:
+    image: node:22-alpine
+    profiles: ["dev"]
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - JEV_API_KEY=${JEV_API_KEY:-}
+      - TYPESAFE_API_KEY=${TYPESAFE_API_KEY:-}
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
