@@ -8,8 +8,9 @@ if (!key) throw new Error('SARVAM_API_KEY is required')
 const directory = new URL('../src/audio/', import.meta.url)
 await mkdir(directory, { recursive: true })
 
+const locales = ['en', 'hi', 'ta', 'te']
 for (const [language, messages] of Object.entries(copy)) {
-  const index = language === 'hi' ? 3 : 2
+  const index = locales.indexOf(language) + 4
   const prompts = { ready: messages.ready, understood: messages.understood, complete: messages.complete, imported: messages.imported }
   prompts['complete-identity'] = messages.complete + ' ' + messages.identityReminder
   for (const [field, text] of Object.entries(messages.locationRetry)) prompts[field + '-retry'] = text
